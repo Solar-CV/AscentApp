@@ -253,7 +253,7 @@ fun AchievementsDevScreen(
                                     Spacer(Modifier.width(8.dp))
                                     SoftTag(
                                         text = rarityName(a.rarity),
-                                        foreground = if (isUnlocked) rarityColors(a.rarity).face else Ascent.Fg3,
+                                        foreground = if (isUnlocked) rarityTextColor(a.rarity) else Ascent.Fg3,
                                         background = if (isUnlocked) rarityColors(a.rarity).face.copy(alpha = 0.14f) else Ascent.Surface2
                                     )
                                 }

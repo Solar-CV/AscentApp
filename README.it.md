@@ -22,7 +22,7 @@
 
 Un'app Android per chi comincia con l'alpinismo d'alta quota e l'arrampicata su ghiaccio. Il programma è ordinato per quota: ogni lezione superata ti porta un po' più in alto.
 
-<p align="center"><sub><b>Versione attuale v0.29.0 (versionCode 168) · Android 8.0+ · arm64-v8a · circa 41 MB</b></sub></p>
+<p align="center"><sub><b>Versione attuale v0.29.5 (versionCode 173) · Android 8.0+ · arm64-v8a · circa 40,3 MB</b></sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt="Schermata del percorso: scheda della vetta, banner di unità e nodi delle lezioni">&nbsp;
@@ -57,11 +57,24 @@ Il progresso ora ha una forma: salendo si sbloccano vere cime innevate, 88 in tu
 
 La scheda in cima alla schermata del percorso mostra sempre la vetta che corrisponde alla tua quota attuale e quanti metri mancano. In «Profilo → quota attuale» c'è l'atlante completo; le vette sbloccate aprono la loro scheda, e ognuna ha un «Su questa montagna» scritto per ciò che conta davvero sul cammino.
 
-## Quaranta badge, oggetti veri
+## 40 badge da esplorare in 3D
 
-<img src="assets/readme/badges.png" width="100%" alt="">
+La collezione Alpenglow rinnova 39 badge con rilievi in stile low poly. Il **Grand Slam d’alta quota** conserva il modello originale dell’Everest. Dopo tre giorni consecutivi di studio si accende un falò. Diventa una lanterna dopo sette giorni, una torcia dopo quattordici e un uccello di fuoco dopo trenta.
 
-I badge sono veri oggetti 3D — cornici in metallo, smalti, rilievo. Tocca un badge sbloccato nel profilo o nella parete e si apre a tutto schermo: trascina per ruotare, pizzica per ingrandire fino a circa 5,5×, con due dita sposti la vista sul rilievo, il doppio tocco ripristina, e quando lasci si dondola piano da solo. Le icone vengono dai modelli stessi, quindi parete e vista 3D mostrano lo stesso oggetto. Tutte e quaranta hanno ora un modello; il disegno a mano resta come ripiego per le insegne future. Sbloccare un obiettivo in qualsiasi punto mostra lo stesso badge 3D, su un piedistallo chiaro, con i nastri che entrano dai due bordi.
+<img src="assets/readme/badges.png" width="100%" alt="Tutti i 40 badge, con cime, attrezzatura, uccello di fuoco e modello dell’Everest">
+
+Tocca il tuo avatar nel profilo e apri la raccolta completa. Trascina un badge conquistato per girarlo. Sul retro di **Quattordici cime** trovi i nomi e le quote di tutti i quattordici ottomila. Usa due dita per ingrandire o spostare la vista. Con un doppio tocco torni alle dimensioni iniziali.
+
+<details>
+<summary>Vedi la raccolta ed entrambe le facce di «Quattordici cime»</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="Raccolta con progressi di esempio">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="Fronte di Quattordici cime">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="Nomi e quote sul retro">
+</p>
+<p align="center"><sub>Interfaccia in inglese con progressi di esempio</sub></p>
+</details>
 
 ## Cosa c'è dentro
 
@@ -136,8 +149,8 @@ L’app è su Google Play: [installarla dallo store](https://play.google.com/sto
 
 - Pacchetto: `com.ascentroam.app` (il package del codice resta `com.ascent.climb`)
 - Minimo: Android 8.0 (API 26), **solo arm64-v8a** — i telefoni solo a 32 bit non possono installarlo
-- Dimensione: circa 41 MB (i modelli dei badge sono 38 MB non compressi, circa 9 MB dopo il confezionamento; il resto sono domande, mappe del terreno e librerie native)
-- Firma: firmato con certificato di release dalla v0.21.2. Non si installa sopra una build debug precedente: va disinstallata, e questo cancella progressi, insegne e impostazioni
+- L’APK firmato occupa circa 40,3 MB. I modelli dei badge occupano 23,7 MB prima della compressione e circa 8,1 MB nell’APK.
+- Puoi aggiornare una versione precedente di GitHub firmata con la stessa chiave conservando i progressi locali. La versione di debug attuale ha un identificatore distinto e salva i progressi separatamente.
 - Permessi: rete e stato della rete — per controllare gli aggiornamenti del questionario e inviare feedback. Tutto funziona offline; il questionario incluso c'è sempre
 
 Trasferisci l'APK sul telefono, consenti l'installazione da origini sconosciute, tocca installa. Al primo avvio non serve accedere.
@@ -178,7 +191,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  POST a Formspree (HttpURLConnection, nessuna dipendenza)
         │   ├── BundledBank.kt   Assemblaggio del pool di lezioni e inserimento dei ripassi
         │   └── bank/            Configurazione del questionario, decodifica JSON, rete, repository
-        └── ui/                  Schermate e componenti (Badge3D.kt = scena Filament, inquadratura, luci)
+        └── ui/                  Schermate e componenti (Badge3DPoc.kt = scena Filament, inquadratura, luci)
 ```
 
 </details>
@@ -268,7 +281,12 @@ Le lezioni segnate come «serve un istruttore» lo dicono apertamente una volta 
 ## Cambi recenti
 
 <details>
-<summary><b>Note di versione, dalla v0.29.0 alla v0.13</b></summary>
+<summary><b>Note di versione, dalla v0.29.5 alla v0.13</b></summary>
+
+**v0.29.5 · Collezione di badge Alpenglow**
+
+- Sono stati rinnovati 39 modelli con le rispettive icone. Il modello dell’Everest, i badge già ottenuti, i requisiti e i livelli di rarità restano invariati.
+- La griglia è allineata e il colore del testo della rarità si adatta al tema. L’anteprima resta visibile fino al primo fotogramma 3D. Chiudendo la vista si liberano le risorse della scena.
 
 **v0.29.0: motore di rendering aggiornato, quattro blocchi a tinta piatta**
 

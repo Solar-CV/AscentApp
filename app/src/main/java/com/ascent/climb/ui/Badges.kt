@@ -38,7 +38,17 @@ fun rarityColors(r: Rarity): RarityColors = when (r) {
     Rarity.Legendary -> LEGENDARY_C
 }
 
-private val LEGENDARY_GLYPH = Color(0xFF4A3208)
+/** 徽章墙与解锁标签共用。浅色底使用深色字，暗色底沿用明亮的等级色。 */
+@Composable
+internal fun rarityTextColor(rarity: Rarity): Color {
+    if (Ascent.IsDark) return rarityColors(rarity).face
+    return when (rarity) {
+        Rarity.Common -> Color(0xFF286910)
+        Rarity.Rare -> Color(0xFF085B89)
+        Rarity.Epic -> Color(0xFF7232A2)
+        Rarity.Legendary -> Color(0xFF785100)
+    }
+}
 
 /** 成就校验用的合法字形键集合（以数据层 ACHIEVEMENT_GLYPHS 为准）。 */
 val BADGE_GLYPH_KEYS: Set<String> = ACHIEVEMENT_GLYPHS
@@ -47,7 +57,7 @@ val BADGE_GLYPH_KEYS: Set<String> = ACHIEVEMENT_GLYPHS
 private val LOCKED_SATURATION = ColorMatrix().apply { setToSaturation(0f) }
 
 /**
- * 成就徽章（AI 渲染位图版）。
+ * 列表与个人页使用的成就徽章缩略图，由对应模型渲染。
  *
  * - 已解锁：原图全彩；
  * - 未解锁：同一张图去饱和 + 62% 不透明度（保持轮廓可辨，统一灰调）；

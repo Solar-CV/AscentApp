@@ -22,7 +22,7 @@
 
 Eine Android-App für Einsteiger in Hochtouren und Eisklettern. Der Lehrplan ist nach Höhe geordnet: mit jeder bestandenen Lektion geht es ein Stück höher.
 
-<p align="center"><sub><b>Aktuelle Version v0.29.0 (versionCode 168) · Android 8.0+ · arm64-v8a · etwa 41 MB</b></sub></p>
+<p align="center"><sub><b>Aktuelle Version v0.29.5 (versionCode 173) · Android 8.0+ · arm64-v8a · etwa 40,3 MB</b></sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt="Pfad-Bildschirm: Gipfelkarte, Einheitenbanner und Lektionsknoten">&nbsp;
@@ -57,11 +57,24 @@ Wer aufsteigt, schaltet unterwegs echte Schneegipfel frei: 88 Stück, vom Helan 
 
 Oben auf dem Pfad-Bildschirm zeigt die Karte stets den Berg, der zur aktuellen Höhe passt, und wie viele Meter noch fehlen. Unter „Profil → Aktuelle Höhe“ liegt der volle Atlas; freigeschaltete Gipfel öffnen ihre Karte, und jeder hat ein »Über diesen Berg«, geschrieben für das, was unterwegs wirklich zählt.
 
-## Vierzig Abzeichen, echte Objekte
+## 40 Abzeichen in 3D
 
-<img src="assets/readme/badges.png" width="100%" alt="">
+Die Serie Alpenglow umfasst 39 neu gestaltete Low-Poly-Reliefs. Der **Hochtouren-Grand-Slam** behält das ursprüngliche Geländemodell des Everest. Aus dem Lagerfeuer nach drei Lerntagen in Folge wird nach sieben Tagen eine Laterne, nach vierzehn eine Fackel und nach dreißig ein Feuervogel.
 
-Abzeichen sind echte 3D-Objekte — Metallrahmen, Emaille-Einlagen, Relief. Ein entsperrtes Abzeichen im Profil oder an der Wand antippen und es öffnet sich im Vollbild: ziehen zum Drehen, mit zwei Fingern bis etwa 5,5× zoomen, mit zwei Fingern über das Relief schieben, Doppeltipp setzt zurück, und beim Loslassen wiegt es sich leicht. Die Icons stammen aus den Modellen selbst, Wand und 3D-Ansicht zeigen also dasselbe Objekt. Alle vierzig haben jetzt ein Modell; der Rückfall auf die stehende Grafik bleibt für Abzeichen, die später dazukommen. Wird ein Erfolg irgendwo freigeschaltet, zeigt der Dialog dasselbe 3D-Abzeichen, auf einem hellen Sockel, während von beiden Bildschirmrändern Bänder hereinfliegen.
+<img src="assets/readme/badges.png" width="100%" alt="Alle 40 Abzeichen mit Gipfeln, Ausrüstung, Feuervogel und Everest-Modell">
+
+Ein Tipp auf das Profilbild führt zur Sammlung. Unter den freigeschalteten Abzeichen öffnet „Alle“ die Übersicht. Durch Ziehen lässt sich ein Abzeichen umdrehen. Auf der Rückseite von **Vierzehn Gipfel** stehen die Namen und Höhen aller Achttausender. Mit zwei Fingern kann man zoomen oder die Ansicht verschieben, mit einem Doppeltipp die Vergrößerung zurücksetzen.
+
+<details>
+<summary>Abzeichenwand sowie Vorder- und Rückseite von „Vierzehn Gipfel“ ansehen</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="Abzeichenwand mit Beispielfortschritt">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="Vorderseite von Vierzehn Gipfel">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="Namen und Höhen auf der Rückseite">
+</p>
+<p align="center"><sub>Englische Oberfläche mit Beispielfortschritt</sub></p>
+</details>
 
 ## Was drin ist
 
@@ -136,8 +149,8 @@ Die App ist jetzt bei Google Play — [aus dem Store installieren](https://play.
 
 - Paket: `com.ascentroam.app` (der Quellcode-Paketname bleibt `com.ascent.climb`)
 - Minimum: Android 8.0 (API 26), **nur arm64-v8a** — reine 32-Bit-Geräte können diese Version nicht installieren
-- Größe: etwa 41 MB (Abzeichenmodelle 38 MB unkomprimiert, rund 9 MB nach dem Paketieren; der Rest sind Fragenpool, Geländekarten und native Bibliotheken)
-- Signatur: seit v0.21.2 mit Release-Zertifikat signiert. Über einen älteren Debug-Build lässt es sich nicht installieren – erst deinstallieren, dabei werden Fortschritt, Abzeichen und Einstellungen gelöscht
+- Die signierte APK ist etwa 40,3 MB groß. Die Abzeichenmodelle belegen unkomprimiert 23,7 MB und in der APK etwa 8,1 MB.
+- Beim direkten Update einer mit demselben Schlüssel signierten GitHub-Version bleibt der lokale Fortschritt erhalten. Die aktuelle Debug-App hat einen eigenen Paketnamen und speichert den Fortschritt separat.
 - Berechtigungen: Netzwerk und Netzwerkstatus — für die Prüfung auf Fragenpool-Updates und für Feedback. Alles funktioniert offline, der mitgelieferte Pool ist immer da
 
 APK aufs Telefon übertragen, Installation aus unbekannten Quellen erlauben, tippen. Beim ersten Start ist keine Anmeldung nötig.
@@ -178,7 +191,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  Formspree-POST (HttpURLConnection, keine Extras)
         │   ├── BundledBank.kt   Zusammenbau des Lektionspools und Einfügen der Wiederholungen
         │   └── bank/            Pool-Konfiguration, JSON-Dekodierung, Netzwerk, Repository
-        └── ui/                  Bildschirme und Bausteine (Badge3D.kt = Filament-Szene, Bildausschnitt, Licht)
+        └── ui/                  Bildschirme und Bausteine (Badge3DPoc.kt = Filament-Szene, Bildausschnitt, Licht)
 ```
 
 </details>
@@ -268,7 +281,12 @@ Lektionen, die eine Begleitung erfordern, sagen das ausdrücklich, sobald die Th
 ## Letzte Änderungen
 
 <details>
-<summary><b>Versionsnotizen, v0.29.0 zurück bis v0.13</b></summary>
+<summary><b>Versionsnotizen, v0.29.5 zurück bis v0.13</b></summary>
+
+**v0.29.5 · Abzeichensammlung Alpenglow**
+
+- 39 neue Modelle mit passenden Symbolen. Das Everest-Modell, bereits erlangte Abzeichen, Freischaltbedingungen und Seltenheitsstufen bleiben erhalten.
+- Die Abzeichen stehen in einem gleichmäßigen Raster. Die Schriftfarbe der Seltenheitsstufen folgt dem Farbschema. Bis zum ersten 3D-Bild bleibt die Vorschau sichtbar. Beim Schließen wird der Speicher der Szene freigegeben.
 
 **v0.29.0: Renderer-Upgrade, vier Hero-Blöcke flach gefärbt**
 

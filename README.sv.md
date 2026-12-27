@@ -22,7 +22,7 @@
 
 En Android-app för dig som börjar med höghöjdsalpinism och isklättring. Kursen är ordnad efter höjd: varje avklarad lektion flyttar dig en bit högre upp.
 
-<p align="center"><sub><b>Aktuell version v0.29.0 (versionCode 168) · Android 8.0+ · arm64-v8a · cirka 41 MB</b></sub></p>
+<p align="center"><sub><b>Aktuell version v0.29.5 (versionCode 173) · Android 8.0+ · arm64-v8a · cirka 40,3 MB</b></sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt=" Ruttskärm: toppkort, enhetsband och lektionsnoder">&nbsp;
@@ -57,11 +57,24 @@ Framstegen har fått en form: när du klättrar låses riktiga snötoppar upp, 8
 
 Kortet högst upp på Ruttskärmen visar alltid toppen som hör till din aktuella höjd, och hur många meter som återstår. Under ”Profil → aktuell höjd” finns hela atlasen; upplåsta toppar öppnar sitt kort, och var och en har ett »Om det här berget«, skrivet för det som faktiskt spelar roll på vägen.
 
-## Fyrtio emblem, riktiga objekt
+## 40 emblem att utforska i 3D
 
-<img src="assets/readme/badges.png" width="100%" alt="">
+I serien Alpenglow har 39 emblem fått nya reliefer i low poly-stil. **Högfjälls-grand slam** behåller den ursprungliga terrängmodellen av Everest. Efter tre studiedagar i rad tänds en lägereld. Den blir en lykta efter sju dagar, en fackla efter fjorton och en eldfågel efter trettio.
 
-Emblemen är riktiga 3D-objekt — metallramar, emalj, relief. Tryck på ett upplåst emblem i profilen eller på väggen så öppnas det i fullskärm: dra för att rotera, nyp för att zooma upp till cirka 5,5×, två fingrar flyttar vyn över reliefen, dubbeltryck återställer, och när du släpper gungar det sakta av sig självt. Ikonerna kommer från modellerna själva, så väggen och 3D-vyn visar samma föremål. Alla fyrtio har nu en modell; den tecknade bilden finns kvar som reserv för emblem som läggs till senare. När en prestation låses upp någonstans visar dialogen samma 3D-emblem, på en ljus piedestal, medan band far in från båda skärmkanterna.
+<img src="assets/readme/badges.png" width="100%" alt="Alla 40 emblem med bergstoppar, utrustning, eldfågeln och terrängmodellen av Everest">
+
+Tryck på din avatar i profilen och öppna hela samlingen. Dra med fingret för att vända ett emblem du har fått. På baksidan av **Fjorton toppar** står namnen och höjderna på alla fjorton åttatusenmeterstopparna. Zooma och flytta vyn med två fingrar. Dubbeltryck för att återställa zoomnivån.
+
+<details>
+<summary>Visa samlingen och båda sidorna av Fjorton toppar</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="Samling med exempeldata">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="Framsidan av Fjorton toppar">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="Namn och höjder på baksidan">
+</p>
+<p align="center"><sub>Engelskt gränssnitt med exempeldata</sub></p>
+</details>
 
 ## Vad som finns inuti
 
@@ -136,8 +149,8 @@ Appen finns nu på Google Play — [installera från butiken](https://play.googl
 
 - Paket: `com.ascentroam.app` (källkodens package förblir `com.ascent.climb`)
 - Minsta krav: Android 8.0 (API 26), **endast arm64-v8a** — telefoner med bara 32 bitar kan inte installera den här versionen
-- Storlek: cirka 41 MB (emblemmodellerna är 38 MB okomprimerade, ungefär 9 MB efter paketering; resten är frågebanken, terrängkartorna och de inbyggda biblioteken)
-- Signatur: release-signerat från v0.21.2. Det går inte att installera över en äldre debug-build — avinstallera först, vilket raderar framsteg, emblem och inställningar
+- Den signerade APK-filen är cirka 40,3 MB. Modellerna upptar 23,7 MB före komprimering och cirka 8,1 MB i APK-filen.
+- En tidigare GitHub-version signerad med samma nyckel kan uppdateras direkt med lokala framsteg i behåll. Den nuvarande felsökningsversionen har ett separat paketnamn och sparar framstegen för sig.
 - Behörigheter: nätverk och nätverksstatus — för att söka efter uppdateringar av frågebanken och skicka feedback. Allt fungerar offline; den medföljande banken finns alltid där
 
 Flytta över APK:n till telefonen, tillåt installation från okända källor och tryck på installera. Ingen inloggning vid första starten.
@@ -178,7 +191,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  Formspree-POST (HttpURLConnection, inga beroenden)
         │   ├── BundledBank.kt   Sammansättning av lektionspoolen och insättning av repetitioner
         │   └── bank/            Bankkonfiguration, JSON-avkodning, nätverk, repository
-        └── ui/                  Skärmar och komponenter (Badge3D.kt = Filament-scen, beskärning, ljus)
+        └── ui/                  Skärmar och komponenter (Badge3DPoc.kt = Filament-scen, beskärning, ljus)
 ```
 
 </details>
@@ -268,7 +281,12 @@ Lektioner som kräver instruktör säger det uttryckligen när teorin är klar.
 ## Senaste ändringar
 
 <details>
-<summary><b>Versionsnoteringar, v0.29.0 tillbaka till v0.13</b></summary>
+<summary><b>Versionsnoteringar, v0.29.5 tillbaka till v0.13</b></summary>
+
+**v0.29.5 · Emblemsamlingen Alpenglow**
+
+- 39 modeller och tillhörande ikoner har gjorts om. Everestmodellen, intjänade emblem, villkor och sällsynthetsgrader är oförändrade.
+- Emblemen ligger i jämna rader. Textfärgen för sällsynthetsgraden anpassas till temat. Miniatyren visas tills den första 3D-bilden är klar. När vyn stängs frigörs scenens resurser.
 
 **v0.29.0: renderingsmotorn uppdaterad, fyra block i platt färg**
 

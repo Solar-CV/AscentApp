@@ -21,6 +21,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -217,37 +218,38 @@ class MainActivity : ComponentActivity() {
                                 store.languageMode = it
                                 languageMode = it
                             }
-                        )
+                        ) {
+                            // 调试用天气切换：只在 debug 包里出现。
+                            // 自动档下点击 = 立刻重取一次；手动档下点击 = 循环到下一档。
+                            if (BuildConfig.DEBUG) {
+                                WeatherDebugChip(
+                                    current = weatherMood,
+                                    auto = weatherAuto,
+                                    onClick = {
+                                        if (weatherAuto) {
+                                            // 没有权限时点标签等于「再要一次」：重置闸门后靠 effect 弹窗，
+                                            // 用户选「不再询问」会立刻回调，闸门已为 true，不会空转。
+                                            if (!WeatherAuto.hasPermission(this@MainActivity)) {
+                                                askedPermission = false
+                                            }
+                                            refreshTick++
+                                        } else {
+                                            val all = WeatherMood.entries
+                                            val next = all[(all.indexOf(weatherMood) + 1) % all.size]
+                                            store.weatherOverride = next.key
+                                            weatherKey = next.key
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(start = 10.dp, bottom = 96.dp)
+                                )
+                            }
+                        }
                         // 头像裁剪页：盖在整棵树之上（含底部导航栏），自己按 safeDrawing 留边
                         AvatarCropOverlay(avatarCrop)
                         if (!splashDone) {
                             ClaySplashOverlay(dark = dark) { splashDone = true }
-                        }
-                        // 调试用天气切换：只在 debug 包里出现。
-                        // 自动档下点击 = 立刻重取一次；手动档下点击 = 循环到下一档。
-                        if (BuildConfig.DEBUG) {
-                            WeatherDebugChip(
-                                current = weatherMood,
-                                auto = weatherAuto,
-                                onClick = {
-                                    if (weatherAuto) {
-                                        // 没有权限时点标签等于「再要一次」：重置闸门后靠 effect 弹窗，
-                                        // 用户选「不再询问」会立刻回调，闸门已为 true，不会空转。
-                                        if (!WeatherAuto.hasPermission(this@MainActivity)) {
-                                            askedPermission = false
-                                        }
-                                        refreshTick++
-                                    } else {
-                                        val all = WeatherMood.entries
-                                        val next = all[(all.indexOf(weatherMood) + 1) % all.size]
-                                        store.weatherOverride = next.key
-                                        weatherKey = next.key
-                                    }
-                                },
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(start = 10.dp, bottom = 96.dp)
-                            )
                         }
                     }
                     }
@@ -267,7 +269,8 @@ fun AscentRoot(
     themeMode: String,
     onThemeModeChange: (String) -> Unit,
     languageMode: String,
-    onLanguageModeChange: (String) -> Unit
+    onLanguageModeChange: (String) -> Unit,
+    debugControls: @Composable BoxScope.() -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -586,6 +589,8 @@ fun AscentRoot(
     // 替换的话，个人主页/徽章墙会离开组合，showProfileHome 这类 remember 状态全丢，
     // 返回时会跳到「我的」根页面。盖一层就没有这个问题，也能盖住底部导航栏。
     val badgeStage = badgeStageId
+    // 调试天气按钮原本会盖住徽章的稀有度和解锁界面。
+    if (badgeStage == null && pendingAchievements.isEmpty()) debugControls()
     if (badgeStage != null) {
         Badge3DStageScreen(achievementId = badgeStage, onBack = { badgeStageId = null })
     }

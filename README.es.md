@@ -22,7 +22,7 @@
 
 Una app Android para quien empieza en alpinismo de altitud y escalada en hielo. El temario está ordenado por altitud: cada lección superada te sube un poco más arriba.
 
-<p align="center"><sub><b>Versión actual v0.29.0 (versionCode 168) · Android 8.0+ · arm64-v8a · unos 41 MB</b></sub></p>
+<p align="center"><sub><b>Versión actual v0.29.5 (versionCode 173) · Android 8.0+ · arm64-v8a · unos 40,3 MB</b></sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt="Pantalla de ruta: tarjeta de cumbre, banner de unidad y nodos de lección">&nbsp;
@@ -57,11 +57,24 @@ El progreso de aprendizaje ya tiene forma: al subir se van desbloqueando cumbres
 
 La tarjeta de arriba en la pantalla de ruta muestra siempre la cumbre que corresponde a tu altitud actual, y cuántos metros faltan. En «Perfil → altitud actual» está el atlas completo; las cumbres desbloqueadas abren su tarjeta, y cada una tiene un «Sobre esta montaña» escrito para lo que de verdad importa en el camino.
 
-## Cuarenta insignias, objetos reales
+## 40 insignias en 3D
 
-<img src="assets/readme/badges.png" width="100%" alt="">
+La colección Alpenglow renueva 39 insignias con relieves de estilo low poly. El **Gran Slam de alta montaña** conserva el modelo original del relieve del Everest. Tras tres días seguidos de estudio aparece una hoguera. A los siete días se convierte en farol, a los catorce en antorcha y a los treinta en ave de fuego.
 
-Las insignias son objetos 3D reales: marcos metálicos, esmalte, relieve. Toca cualquier insignia desbloqueada en el perfil o en el muro y se abre a pantalla completa: arrastra para rotar, pellizca para acercar hasta unas 5,5×, con dos dedos desplazas la vista sobre el relieve, el doble toque restablece, y se mece sola despacio cuando sueltas. Los iconos salen de los propios modelos, así que el muro y la vista 3D muestran el mismo objeto. Las cuarenta tienen ya modelo; el dibujo a mano queda como reserva para insignias que se añadan después. Al desbloquear un logro en cualquier punto, el diálogo muestra la misma insignia 3D, sobre un pedestal claro, con cintas entrando desde los dos bordes.
+<img src="assets/readme/badges.png" width="100%" alt="Las 40 insignias, con cumbres, material de montaña, el ave de fuego y el modelo del Everest">
+
+Toca tu avatar en el perfil y abre la lista completa de insignias. Arrastra una que ya hayas ganado para darle la vuelta. El reverso de **Catorce cumbres** lleva grabados los nombres y las altitudes de los catorce ochomiles. Con dos dedos puedes ampliar y desplazar la imagen. Toca dos veces para volver al tamaño inicial.
+
+<details>
+<summary>Ver la colección y las dos caras de «Catorce cumbres»</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="Colección con progreso de ejemplo">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="Anverso de Catorce cumbres">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="Nombres y altitudes en el reverso">
+</p>
+<p align="center"><sub>Interfaz en inglés con progreso de ejemplo</sub></p>
+</details>
 
 ## Qué hay dentro
 
@@ -136,8 +149,8 @@ La aplicación ya está en Google Play: [instalarla desde la tienda](https://pla
 
 - Paquete: `com.ascentroam.app` (el paquete del código sigue siendo `com.ascent.climb`)
 - Mínimo: Android 8.0 (API 26), **solo arm64-v8a** — los móviles de solo 32 bits no pueden instalarlo
-- Tamaño: unos 41 MB (los modelos de insignias ocupan 38 MB sin comprimir y unos 9 MB empaquetados; el resto son el banco de preguntas, los mapas del terreno y las bibliotecas nativas)
-- Firma: firmado con certificado de release desde la v0.21.2. No se instala sobre una compilación debug anterior: hay que desinstalar, y eso borra el progreso, las insignias y los ajustes
+- El APK firmado ocupa unos 40,3 MB. Los modelos de las insignias ocupan 23,7 MB sin comprimir y unos 8,1 MB dentro del APK.
+- Puedes actualizar una versión anterior de GitHub firmada con la misma clave sin perder tu progreso local. La aplicación de depuración actual tiene su propio identificador y guarda el progreso por separado.
 - Permisos: red y estado de red — para comprobar actualizaciones del banco de preguntas y enviar comentarios. Todo funciona sin conexión; el banco incluido siempre está ahí
 
 Pasa el APK al móvil, permite instalar desde orígenes desconocidos y toca instalar. En el primer arranque no hay que iniciar sesión.
@@ -178,7 +191,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  POST a Formspree (HttpURLConnection, sin dependencias)
         │   ├── BundledBank.kt   Ensamblado del pool de lecciones e inserción de repasos
         │   └── bank/            Configuración del banco, decodificación JSON, red, repositorio
-        └── ui/                  Pantallas y componentes (Badge3D.kt = escena Filament, encuadre, luces)
+        └── ui/                  Pantallas y componentes (Badge3DPoc.kt = escena Filament, encuadre, luces)
 ```
 
 </details>
@@ -268,7 +281,12 @@ Las lecciones marcadas como que requieren instructor lo dicen con claridad al te
 ## Cambios recientes
 
 <details>
-<summary><b>Notas de versión, de la v0.29.0 a la v0.13</b></summary>
+<summary><b>Notas de versión, de la v0.29.5 a la v0.13</b></summary>
+
+**v0.29.5 · Colección de insignias Alpenglow**
+
+- Se han renovado 39 modelos y sus iconos. Se conservan el modelo del Everest, las insignias ganadas, los requisitos y los niveles de rareza.
+- La cuadrícula queda alineada y el color del texto de rareza se adapta al tema. Se muestra una miniatura hasta que aparece la primera imagen 3D. Al cerrar el visor se liberan los recursos de la escena.
 
 **v0.29.0: motor de renderizado actualizado, cuatro bloques planos**
 

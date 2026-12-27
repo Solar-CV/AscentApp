@@ -2,6 +2,7 @@ package com.ascent.climb.ui
 
 import android.app.Activity
 import android.content.Context
+import android.graphics.SurfaceTexture
 import android.view.Choreographer
 import android.view.MotionEvent
 import android.view.TextureView
@@ -93,20 +94,8 @@ import kotlin.math.sin
 import kotlin.math.tan
 
 /**
- * ASCENTROAM 3D 徽章 POC。
- *
- * 只为一件事存在：在真机上回答四个问题 ——
- *   1. 这枚 glb 在 Filament 下观感如何（金属 + 珐琅是否成立）
- *   2. 首帧要多久（Engine 创建 + glb 解析 + IBL 上传）
- *   3. 持续转动的帧时间（目标 16.7ms 内）
- *   4. TextureView 透明合成能否把 3D 叠在普通页面背景上
- *
- * 不是产品代码：徽章写死 first_step，文案写死中文，引擎不释放（App 生命周期常驻）。
- */
-
-/**
- * 成就 id → glb 资源。40 枚成就全部有模型（2026-10-30 收官），
- * 因此不再有「图片假 3D」的成就；保留这条回退逻辑是为了将来新增成就时先用定稿图顶上。
+ * 徽章墙和个人页使用同名 WebP。打开详情或播放解锁动效时，按成就 ID 加载 GLB。
+ * 39 枚 Alpenglow 浮雕和原珠峰地形摆件共用这一份映射。
  */
 private val MODEL_OF_ACHIEVEMENT: Map<String, String> = mapOf(
     "altitude_6000" to "badges/altitude_6000.glb",
@@ -161,14 +150,17 @@ private val MODEL_OF_ACHIEVEMENT: Map<String, String> = mapOf(
 private data class ModelPose(
     /** 姿态修正，"x+" 是扁平徽章的默认值。 */
     val fix: String = "x+",
-    /** 取景距离倍数。非扁平件在包围盒归一化后仍会顶出画面，需要拉远。 */
+    /** 取景距离倍数。为地形摆件和四角较宽的浮雕留出旋转空间。 */
     val fitScale: Float = 1f,
 )
 
 private val POSE_OVERRIDE: Map<String, ModelPose> = mapOf(
     "full_route" to ModelPose(fix = "y", fitScale = 1.35f),
-    // 45° 菱形帽板对角线最长，包围盒归一化后仍会蹭到左右边，取景放大一点
-    "eight_k_grad" to ModelPose(fitScale = 1.18f),
+    // 方形解锁展台上，将四角较宽的章面倾到 ±26° 后仍需给近侧边角留白。
+    "altitude_6000" to ModelPose(fitScale = 1.04f),
+    "days_7" to ModelPose(fitScale = 1.04f),
+    "ams_guardian" to ModelPose(fitScale = 1.04f),
+    "trail_finish" to ModelPose(fitScale = 1.04f),
 )
 
 /** 默认模型（POC Activity / 调试直连时用）。 */
@@ -262,7 +254,7 @@ private val STUDIO_SH = floatArrayOf(
     -0.449479f, -0.413325f, -0.372863f,
 )
 
-/** 引擎级单例：Engine / IBL / glb 只建一次，两个展示形态共用。 */
+/** 引擎与环境光全局复用。每个展示页独占使用中的模型。 */
 private object Badge3D {
     var appContext: Context? = null
 
@@ -320,7 +312,10 @@ private object Badge3D {
     private val loader by lazy { AssetLoader(engine, materialProvider, EntityManager.get()) }
     private val resourceLoader by lazy { ResourceLoader(engine) }
 
-    private val assetCache = HashMap<String, FilamentAsset>()
+    // 只缓存退出展示页后归还的模型，最多保留徽章墙的一行。
+    // 正在渲染的实体不能被其他视图改写变换，也不能随缓存淘汰。
+    private const val MAX_IDLE_MODELS = 4
+    private val idleModels = LinkedHashMap<String, FilamentAsset>()
     private var ibl: IndirectLight? = null
     private var iblTried = false
 
@@ -340,7 +335,7 @@ private object Badge3D {
                     .irradiance(3, STUDIO_SH)
                     .intensity(38000f)
                     .build(engine)
-            }.onSuccess { android.util.Log.i("POC3D", "IBL ok: ${it != null}") }.onFailure {
+            }.onSuccess { android.util.Log.i("POC3D", "IBL ready") }.onFailure {
                 if (ctx != null) {
                     markStage(ctx, "X IBL 失败: ${it.javaClass.simpleName}: ${it.message}")
                     android.util.Log.e("POC3D", "IBL failed", it)
@@ -350,18 +345,28 @@ private object Badge3D {
         return ibl
     }
 
-    fun asset(path: String): FilamentAsset? {
-        assetCache[path]?.let { return it }
+    fun acquireModel(path: String): FilamentAsset? {
+        idleModels.remove(path)?.let { return it }
         val ctx = appContext ?: return null
         val buf = directBuffer(ctx, path) ?: return null
-        val loaded = runCatching {
-            val a = loader.createAsset(buf) ?: return null
-            resourceLoader.loadResources(a)
-            a.releaseSourceData()
-            a
-        }.getOrNull() ?: return null
-        assetCache[path] = loaded
-        return loaded
+        val asset = runCatching { loader.createAsset(buf) }.getOrNull() ?: return null
+        return runCatching {
+            resourceLoader.loadResources(asset)
+            asset.releaseSourceData()
+            asset
+        }.onFailure {
+            loader.destroyAsset(asset)
+            android.util.Log.e("POC3D", "Cannot load $path", it)
+        }.getOrNull()
+    }
+
+    fun recycleModel(path: String, asset: FilamentAsset) {
+        idleModels.remove(path)?.let { loader.destroyAsset(it) }
+        idleModels[path] = asset
+        if (idleModels.size > MAX_IDLE_MODELS) {
+            val oldest = idleModels.keys.first()
+            idleModels.remove(oldest)?.let { loader.destroyAsset(it) }
+        }
     }
 
     fun backendName(): String = runCatching { engine.backend.name }.getOrDefault("?")
@@ -469,7 +474,11 @@ private class Badge3DRenderer(
     private val renderer: Renderer = engine.createRenderer()
     private val scene: Scene = engine.createScene()
     private val view: View = engine.createView()
-    private val camera: Camera = engine.createCamera(EntityManager.get().create())
+    private val cameraEntity = EntityManager.get().create()
+    private val camera: Camera = engine.createCamera(cameraEntity)
+    private val stageLights = mutableListOf<Int>()
+    private var model: FilamentAsset? = null
+    private var released = false
 
     /**
      * 本次视图是否用 4x MSAA。
@@ -494,7 +503,7 @@ private class Badge3DRenderer(
     private var autoSpin = true
     private var spinPhase = 0f
     private var zoom = 1f
-    /** 非扁平件（地形摆件）取景拉远倍数，见 [POSE_OVERRIDE]。 */
+    /** 按模型设置的取景距离倍数，见 [POSE_OVERRIDE]。 */
     private var frameScale = 1f
     private var lastAspect = 1f
     private var pinchBase = 1f
@@ -511,6 +520,7 @@ private class Badge3DRenderer(
     private var pinched = false
 
     // 统计
+    private var frameSubmitted = false
     private var firstFrameMs = -1.0
     private var firstFrameAtMs = 0L          // 首帧的墙钟时间：预热期从这一刻开始算
     private var slowWindows = 0              // 连续超时窗口数
@@ -531,12 +541,11 @@ private class Badge3DRenderer(
 
     fun start() {
         val app = textureView.context.applicationContext
-        // appContext 必须在 buildScene（读 assets）之前就位，否则会静默判定为加载失败
-        Badge3D.appContext = app
         Badge3D.markStage(app, "2 渲染器已建（Engine $badgeBackendLabel）")
 
         uiHelper.setRenderCallback(object : UiHelper.RendererCallback {
             override fun onNativeWindowChanged(surface: android.view.Surface) {
+                if (released) return
                 Badge3D.markStage(app, "6 拿到 Surface")
                 swapChain?.let { engine.destroySwapChain(it) }
                 // MSAA 4x：只影响描边与金属边缘的锯齿，画面内容不变。
@@ -566,7 +575,7 @@ private class Badge3DRenderer(
             }
 
             override fun onResized(width: Int, height: Int) {
-                if (width <= 0 || height <= 0) return
+                if (released || width <= 0 || height <= 0) return
                 android.util.Log.i("POC3D", "onResized ${width}x${height} aspect=${width.toFloat()/height}")
                 view.viewport = Viewport(0, 0, width, height)
                 lastAspect = width.toFloat() / height.toFloat()
@@ -588,8 +597,23 @@ private class Badge3DRenderer(
             return
         }
 
+        if (model == null) return
         running = true
         uiHelper.attachTo(textureView)
+        // endFrame 只提交绘制，冷启动编译着色器时，纹理可能还没变。
+        // 转发 UiHelper 的整个 Surface 生命周期，首个画面可见后再撤下缩略图。
+        textureView.surfaceTextureListener?.let { delegate ->
+            textureView.surfaceTextureListener = object : TextureView.SurfaceTextureListener by delegate {
+                override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
+                    delegate.onSurfaceTextureUpdated(surface)
+                    if (!running || !frameSubmitted || firstFrameMs >= 0.0) return
+                    firstFrameMs = (System.nanoTime() - startNanos) / 1e6
+                    firstFrameAtMs = System.currentTimeMillis()
+                    onReady()
+                    Badge3D.markStage(app, "OK 首帧完成（%.0f ms）".format(firstFrameMs))
+                }
+            }
+        }
         Badge3D.markStage(app, "8 已挂载，等待首帧")
         Choreographer.getInstance().postFrameCallback(frameCallback)
     }
@@ -597,16 +621,33 @@ private class Badge3DRenderer(
     private val badgeBackendLabel: String get() = runCatching { Badge3D.backendName() }.getOrDefault("?")
 
     fun stop() {
+        if (released) return
+        released = true
         running = false
         Choreographer.getInstance().removeFrameCallback(frameCallback)
+        textureView.setOnTouchListener(null)
         uiHelper.detach()
         swapChain?.let { engine.destroySwapChain(it) }
         swapChain = null
+
+        // 先解除场景引用，再归还 GLB。自带的灯属于模型，仅释放本页创建的布光。
+        engine.destroyView(view)
+        engine.destroyRenderer(renderer)
+        engine.destroyScene(scene)
+        engine.destroyCameraComponent(cameraEntity)
+        val entities = EntityManager.get()
+        entities.destroy(cameraEntity)
+        stageLights.forEach { light ->
+            engine.destroyEntity(light)
+            entities.destroy(light)
+        }
+        model?.let { Badge3D.recycleModel(modelPath, it) }
+        model = null
     }
 
     private fun buildScene() {
         val app = textureView.context.applicationContext
-        val asset = Badge3D.asset(modelPath)
+        val asset = Badge3D.acquireModel(modelPath).also { model = it }
 
         // 无论模型是否加载成功，view 必须带相机，否则渲染器会在原生层直接 abort
         view.scene = scene
@@ -660,6 +701,7 @@ private class Badge3DRenderer(
         // 顶面、正面浮雕、底缘全是平的；拆成五点后每个朝向都有交代。
         LIGHT_RIG.forEach { spec ->
             val e = EntityManager.get().create()
+            stageLights.add(e)
             LightManager.Builder(LightManager.Type.DIRECTIONAL)
                 .color(spec.r, spec.g, spec.b)
                 .intensity(spec.lux)
@@ -743,15 +785,7 @@ private class Badge3DRenderer(
         if (renderer.beginFrame(sc, frameTimeNanos)) {
             renderer.render(view)
             renderer.endFrame()
-            if (firstFrameMs < 0.0) {
-                firstFrameMs = (System.nanoTime() - startNanos) / 1e6
-                firstFrameAtMs = System.currentTimeMillis()
-                onReady()
-                Badge3D.markStage(
-                    textureView.context.applicationContext,
-                    "OK 首帧完成（%.0f ms）".format(firstFrameMs)
-                )
-            }
+            frameSubmitted = true
         }
         report(frameTimeNanos)
     }
@@ -769,8 +803,8 @@ private class Badge3DRenderer(
                 spinVelocity *= 0.92f
             } else if (autoSpin && zoom > 0.92f && now - lastTouchAt > 3000L) {
                 // 放大查看时不自动摆：用户正盯着某处小字，画面自己动起来会很难受
-                // 自动展示只在正面 ±22° 摆动：模型背面是一块素板，转过去不好看；
-                // 手动拖动仍可看完整 360°。
+                // 自动展示以正面为主，保留名称所对应的图案。
+                // 手动拖动可查看背面的收藏编号与刻字。
                 //
                 // 从用户停下的角度「平滑」走回摆动区间：直接赋值会让模型从任意角度
                 // 瞬间跳到 18°，看起来就是「突然高速转一下」。
@@ -995,7 +1029,11 @@ private val INK = Color(0xFF14232A)
 private val INK2 = Color(0xFF455963)
 private val INK3 = Color(0xFF6E808A)
 
-/** 真实 3D 视图：一个 TextureView + 一套渲染器。 */
+/** 每个原生视图持有自己的渲染器，重组换章时释放的始终是离场的那一枚。 */
+private class BadgeTextureView(context: Context) : TextureView(context) {
+    lateinit var badgeRenderer: Badge3DRenderer
+}
+
 @Composable
 private fun Badge3DView(
     modelPath: String,
@@ -1003,14 +1041,6 @@ private fun Badge3DView(
     onStats: (String) -> Unit = {},
     onReady: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-    var renderer by remember { mutableStateOf<Badge3DRenderer?>(null) }
-
-    DisposableEffect(Unit) {
-        Badge3D.appContext = context.applicationContext
-        onDispose { renderer?.stop() }
-    }
-
     // 换模型必须重建 TextureView：渲染器在构造时就把 modelPath 固化成场景了，
     // 只换参数的话旧模型会一直留在画面里（连续播解锁弹窗时表现为两个徽章叠着）。
     key(modelPath) {
@@ -1020,16 +1050,17 @@ private fun Badge3DView(
                 val app = ctx.applicationContext
                 // 埋点要在 Engine 创建（渲染器构造）之前落盘
                 Badge3D.markStage(app, "1 开始创建渲染器")
-                TextureView(ctx).apply {
+                Badge3D.appContext = app
+                BadgeTextureView(ctx).apply {
                     isOpaque = false
                     val t0 = System.nanoTime()
                     val r = Badge3DRenderer(this, modelPath, t0, onStats, onReady)
-                    renderer = r
+                    badgeRenderer = r
                     setOnTouchListener { _, event -> r.onTouch(event) }
                     r.start()
                 }
             },
-            onRelease = { renderer?.stop() }
+            onRelease = { it.badgeRenderer.stop() }
         )
     }
 }
@@ -1284,11 +1315,24 @@ fun Badge3DStageScreen(
                 contentAlignment = Alignment.Center
             ) {
                 if (modelPath != null) {
+                    // 与解锁弹窗一致，首帧到达前用同一枚徽章的透明缩略图。
+                    var ready by remember(modelPath) { mutableStateOf(false) }
                     Badge3DView(
                         modelPath = modelPath,
                         modifier = Modifier.fillMaxSize(),
-                        onStats = { stats = it }
+                        onStats = { stats = it },
+                        onReady = { ready = true }
                     )
+                    val poster = badgeRes(achievementId)
+                    if (!ready && poster != null) {
+                        val fit = POSE_OVERRIDE[achievementId]?.fitScale ?: 1f
+                        Image(
+                            painter = painterResource(poster),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize(0.92f / fit)
+                        )
+                    }
                 } else {
                     val res = badgeRes(achievementId)
                     if (res != null) {

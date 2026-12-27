@@ -22,16 +22,16 @@
 
 一个给高海拔攀登和攀冰新手做的 Android 应用。课程按海拔组织：每过一课，海拔往上走一段。
 
-<p align="center"><sub><b>当前版本 v0.29.0</b>（versionCode 168）· Android 8.0+ · arm64-v8a · 约 41 MB</sub></p>
+<p align="center"><sub><b>当前版本 v0.29.5</b>（versionCode 173）· Android 8.0+ · arm64-v8a · 约 40.3 MB</sub></p>
 
 <p align="center">
-  <img src="assets/readme/screen-path.png" width="186" alt="路径页：山峰卡、单元横幅与课程节点">&nbsp;
-  <img src="assets/readme/screen-quiz.png" width="186" alt="单选题与四个选项">&nbsp;
-  <img src="assets/readme/screen-handbook.png" width="186" alt="技能书：分类筛选与文章卡">&nbsp;
-  <img src="assets/readme/screen-training.png" width="186" alt="训练：今日推荐与练习">
+  <img src="assets/readme/screen-path-zh.png" width="186" alt="路径页：山峰卡、单元横幅与课程节点">&nbsp;
+  <img src="assets/readme/screen-quiz-zh.png" width="186" alt="单选题与四个选项">&nbsp;
+  <img src="assets/readme/screen-handbook-zh.png" width="186" alt="技能书：分类筛选与文章卡">&nbsp;
+  <img src="assets/readme/screen-training-zh.png" width="186" alt="训练：今日推荐与练习">
 </p>
 
-<p align="center"><sub>路径 · 答题 · 技能书 · 训练 —— 英文界面，浅色主题</sub></p>
+<p align="center"><sub>路径 · 答题 · 技能书 · 训练 · 简体中文浅色主题</sub></p>
 
 <br>
 
@@ -57,11 +57,24 @@
 
 路径页顶部那张卡永远显示当前海拔对应的那座，并告诉你还差多少米。「我的 → 当前海拔」里有完整图谱；已解锁的点进去看卡片，每座都写了「关于这座山」，只写走这条路真正要知道的事。
 
-## 四十枚徽章，都是实体
+## 40 枚能翻过来看的 3D 徽章
 
-<img src="assets/readme/badges.png" width="100%" alt="五枚 3D 徽章：黄铜边框与珐琅嵌片">
+Alpenglow 系列重制了 39 枚低多边形浮雕，**攀登大满贯**保留原版珠峰地形模型。连续学习 3 天点起篝火，7 天提起营灯，14 天举起火炬，30 天时火焰化成一只振翅的火鸟。
 
-四十枚成就全部是实时 3D 实体徽章：金属边框、珐琅嵌片、浮雕，用 Filament 渲染。点开任意已解锁的徽章是全屏的：拖动旋转，双指捏合放大到约 5.5 倍，两根手指平移看浮雕，双击复位，停手后自己轻轻晃。墙上的图标就是模型自己渲出来的，墙与 3D 视图是同一个物体。任何时候解锁，都用同一套渲染，浅色展台，彩带从屏幕两侧喷进来。
+<img src="assets/readme/badges.png" width="100%" alt="40 枚成就徽章全览，包含雪山、攀登装备、连续学习火鸟与原版珠峰地形模型">
+
+在「我的」页面点头像，再点「已解锁徽章」旁的「全部」。点开已获得的徽章，拖动就能翻面。**十四座巡礼**背面刻有全部十四座八千米级山峰的名字和海拔。双指捏合可缩放，双指移动可平移，双击恢复初始大小。
+
+<details>
+<summary>查看徽章墙与「十四座巡礼」的正反面</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall-zh.png" width="30%" alt="使用示例进度的徽章墙">
+  <img src="assets/readme/screen-badge-front-zh.png" width="30%" alt="十四座巡礼正面">
+  <img src="assets/readme/screen-badge-back-zh.png" width="30%" alt="十四座巡礼背面的峰名和海拔">
+</p>
+<p align="center"><sub>简体中文界面，使用示例学习进度</sub></p>
+</details>
 
 ## 里面有什么
 
@@ -128,8 +141,8 @@ Google Play 上架了，[从商店装](https://play.google.com/store/apps/detail
 
 - 包名：`com.ascentroam.app`（源码包名仍是 `com.ascent.climb`）
 - 最低：Android 8.0（API 26），**仅 arm64-v8a** —— 只有 32 位的手机装不了
-- 体积：约 41 MB（徽章模型未压缩 38 MB、打包后约 9 MB；其余是题库、地形图与原生库）
-- 签名：v0.21.2 起为正式签名。装不进旧 debug 包，得先卸载——本地进度、徽章与设置会一起清掉
+- 正式 APK 约 40.3 MB。徽章模型原始大小为 23.7 MB，打包后约占 8.1 MB。
+- 从旧版 GitHub 正式包升级时，相同签名可直接覆盖安装，保留本地进度。当前调试版使用独立包名，进度与正式版分开保存。
 - 权限：网络与网络状态——用于检查题库更新和发送反馈。其余功能全部离线可用，随包题库一直在
 
 把 APK 传到手机，允许「安装未知来源应用」，点安装。首次启动不用登录。
@@ -171,7 +184,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  Formspree POST（HttpURLConnection，无额外依赖）
         │   ├── BundledBank.kt   课程池组装与复习插入
         │   └── bank/            题库配置、JSON 解码、网络、仓库
-        └── ui/                  页面与组件（Badge3D.kt = Filament 场景、取景、灯光）
+        └── ui/                  页面与组件（Badge3DPoc.kt = Filament 场景、取景、灯光）
 ```
 
 </details>
@@ -241,7 +254,12 @@ python3 tools/i18ncheck.py
 ## 最近改了什么
 
 <details>
-<summary><b>发布说明：v0.29.0 往前到 v0.13</b></summary>
+<summary><b>发布说明：v0.29.5 往前到 v0.13</b></summary>
+
+**v0.29.5 · Alpenglow 徽章系列**
+
+- 重制 39 枚徽章的模型和图标，珠峰地形模型沿用原版。已获得的徽章、解锁条件和稀有度保持不变。
+- 徽章墙对齐了已解锁与未解锁的格子，等级文字随明暗主题调整。3D 画面载入前先显示缩略图，退出展示页时释放场景资源。
 
 **v0.29.0：渲染引擎升级，四块顶部改成纯色平涂**
 

@@ -22,7 +22,7 @@
 
 一個給高海拔攀登和攀冰新手做的 Android 應用。課程按海拔組織：每過一課，海拔往上走一段。
 
-<p align="center"><sub><b>當前版本 v0.29.0（versionCode 168）· Android 8.0+ · arm64-v8a · 約 41 MB</b></sub></p>
+<p align="center"><sub><b>當前版本 v0.29.5（versionCode 173）· Android 8.0+ · arm64-v8a · 約 40.3 MB</b></sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt="路徑頁：山峰卡、單元橫幅與課程節點">&nbsp;
@@ -57,11 +57,24 @@
 
 路徑頁頂端那張卡永遠顯示目前海拔對應的那座，並告訴你還差多少米。「我的 → 目前海拔」裡有完整圖譜；已解鎖的點進去看卡片，每座都寫了「關於這座山」，只寫走這條路真正要知道的事。
 
-## 四十枚徽章，都是實體
+## 40 枚可以翻面的 3D 徽章
 
-<img src="assets/readme/badges.png" width="100%" alt="">
+Alpenglow 系列重製了 39 枚低多邊形浮雕，**攀登大滿貫**保留原版聖母峰地形模型。連續學習 3 天點起營火，7 天提起營燈，14 天舉起火炬，30 天時火焰化為一隻展翅的火鳥。
 
-徽章都是真實 3D 物件——金屬外框、琺瑯嵌件、浮雕山體。在個人主頁或徽章牆上點任意一枚已解鎖的徽章就能全螢幕開啟：拖動旋轉、雙指縮放到約 5.5 倍、兩指平移看局部、雙擊復位，鬆手靜置時會在正面輕微擺動。圖示由模型正面渲染而來，所以牆上看到的和轉起來的是同一個東西。四十枚現在全部有模型；定稿圖回退仍保留，留給以後先加成就、後補模型的情況。全 App 任意入口解鎖成就，彈窗裡展示的都是同一套 3D 徽章，底下墊一塊淺色圓盤，同時從螢幕左右兩側噴出綵帶。
+<img src="assets/readme/badges.png" width="100%" alt="全部 40 枚成就徽章，包含雪山、攀登裝備、連續學習火鳥和原版聖母峰地形模型">
+
+在「我的」頁面點選頭像，再點「已解鎖徽章」旁的「全部」。開啟已取得的徽章，拖曳就能翻面。**十四座巡禮**背面刻有十四座八千公尺級山峰的名稱和海拔。用兩指縮放或平移，點兩下即可恢復原來的大小。
+
+<details>
+<summary>查看徽章牆與「十四座巡禮」的正反面</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="以範例進度呈現的徽章牆">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="十四座巡禮正面">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="十四座巡禮背面的山名與海拔">
+</p>
+<p align="center"><sub>英文介面，使用範例學習進度</sub></p>
+</details>
 
 ## 裡面有什麼
 
@@ -136,8 +149,8 @@ Google Play 上架了，[從商店安裝](https://play.google.com/store/apps/det
 
 - 套件名稱：`com.ascentroam.app`（程式碼套件名稱仍為 `com.ascent.climb`）
 - 最低系統：Android 8.0（API 26），**僅 arm64-v8a** —— 純 32 位機型裝不上
-- 體積：約 41 MB（徽章模型未壓縮 38 MB、打包後約 9 MB；其餘是題庫、地形圖與原生函式庫）
-- 簽章：v0.21.2 起為正式簽章包。無法覆蓋安裝舊的偵錯版，需先解除安裝，解除安裝會清空本機進度、徽章與設定
+- 正式版 APK 約 40.3 MB。徽章模型原始大小為 23.7 MB，封裝後約佔 8.1 MB。
+- 若原先安裝的是簽章相同的 GitHub 正式版，可直接更新並保留本機進度。目前的偵錯版使用獨立套件名稱，進度與正式版分開儲存。
 - 權限：聯網與網路狀態，用於檢查題庫更新和提交回饋。斷網時所有功能照常，內建題庫一直在
 
 安裝沒什麼特別：把 APK 傳到手機，在系統設定裡允許安裝未知來源應用，點安裝。第一次開啟不需要登入。
@@ -178,7 +191,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  Formspree 提交（HttpURLConnection，零新依賴）
         │   ├── BundledBank.kt   課程池裝配與複習題插入
         │   └── bank/            題庫配置、JSON 解碼、網路層、倉庫
-        └── ui/                  各頁面與元件（Badge3D.kt = Filament 場景、取景與光照）
+        └── ui/                  各頁面與元件（Badge3DPoc.kt = Filament 場景、取景與光照）
 ```
 
 </details>
@@ -268,7 +281,12 @@ SEVEN SUMMIT TREKS 的三份嚮導資料是另一條主線：高原病、裝備�
 ## 最近改了什麼
 
 <details>
-<summary><b>發布說明：v0.29.0 往前到 v0.13</b></summary>
+<summary><b>發布說明：v0.29.5 往前到 v0.13</b></summary>
+
+**v0.29.5 · Alpenglow 徽章系列**
+
+- 重製 39 枚徽章的模型與圖示，沿用原版聖母峰地形模型。已取得的徽章、解鎖條件與稀有度維持不變。
+- 徽章牆上的圖示對齊排列，等級文字會隨淺色與深色主題調整。3D 畫面載入前會先顯示縮圖，離開展示頁時釋放場景資源。
 
 **v0.29.0：渲染引擎升級，四塊頂部改成純色平塗**
 

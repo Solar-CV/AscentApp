@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ascent.climb.data.ACHIEVEMENTS
@@ -86,7 +87,7 @@ fun BadgeWallScreen(
                     )
                 }
                 item(key = "g_$cat") {
-                    OutlineCard(gap = 10, modifier = Modifier.padding(bottom = 14.dp)) {
+                    OutlineCard(gap = 12, modifier = Modifier.padding(bottom = 14.dp)) {
                         group.chunked(4).forEach { row ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -103,7 +104,6 @@ fun BadgeWallScreen(
                                 }
                                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                             }
-                            Spacer(Modifier.height(10.dp))
                         }
                     }
                 }
@@ -121,15 +121,14 @@ private fun BadgeWallItem(a: Achievement, unlocked: Boolean, onClick: () -> Unit
     val concealed = a.hidden && !unlocked
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        // 灰度预览与已解锁项共用尺寸，解锁后只改变颜色和点击行为。
         modifier = Modifier
+            .fillMaxWidth()
             .then(
-                if (unlocked) {
-                    Modifier
-                        .clip(squircle(14.dp))
-                        .clickable(onClick = onClick)
-                        .padding(vertical = 4.dp)
-                } else Modifier
+                if (unlocked) Modifier.clip(squircle(14.dp)).clickable(onClick = onClick)
+                else Modifier
             )
+            .padding(vertical = 4.dp)
     ) {
         AchievementBadge(
             id = a.id,
@@ -140,16 +139,21 @@ private fun BadgeWallItem(a: Achievement, unlocked: Boolean, onClick: () -> Unit
         Spacer(Modifier.height(5.dp))
         Text(
             text = if (concealed) stringResource(R.string.badge_hidden) else achievementTitle(a.id, a.title),
-            color = if (unlocked) Ascent.Fg2 else Ascent.Fg3,
+            color = if (unlocked) Ascent.Fg else Ascent.Fg2,
             fontSize = 10.sp,
+            lineHeight = 15.sp,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = rarityName(a.rarity),
-            color = if (unlocked) Ascent.Accent else Ascent.Fg3,
-            fontSize = 9.sp
+            color = if (unlocked) rarityTextColor(a.rarity) else Ascent.Fg2,
+            fontSize = 9.sp,
+            lineHeight = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

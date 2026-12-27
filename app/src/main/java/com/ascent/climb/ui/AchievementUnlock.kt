@@ -101,6 +101,7 @@ private fun UnlockOverlayContent(
 ) {
     val reduce = reduceMotion()
     val colors = rarityColors(achievement.rarity)
+    val rarityInk = rarityTextColor(achievement.rarity)
 
     // 系统返回 / 全面屏侧滑手势：先关掉弹窗，而不是退出 App
     BackHandler { onDismiss() }
@@ -177,7 +178,7 @@ private fun UnlockOverlayContent(
         ) {
             Text(
                 text = stringResource(R.string.ach_unlocked),
-                color = colors.face,
+                color = rarityInk,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp
@@ -242,7 +243,7 @@ private fun UnlockOverlayContent(
             Spacer(Modifier.height(12.dp))
             SoftTag(
                 text = "${rarityName(achievement.rarity)} · ${achCategoryName(achievement.category)}",
-                foreground = if (achievement.rarity == Rarity.Legendary) LEGENDARY_TEXT else colors.face,
+                foreground = rarityInk,
                 background = colors.face.copy(alpha = 0.14f)
             )
             Spacer(Modifier.height(18.dp))
@@ -268,8 +269,6 @@ private fun UnlockOverlayContent(
         }
     }
 }
-
-private val LEGENDARY_TEXT = Color(0xFF8A6400)
 
 private class ConfettiPiece(
     val fromRight: Boolean,

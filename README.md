@@ -22,7 +22,7 @@
 
 An Android app for people starting out in high-altitude mountaineering and ice climbing. The curriculum is organised by altitude: every lesson you pass moves you a little higher.
 
-<p align="center"><sub><b>Current release v0.29.0</b> (versionCode 168) · Android 8.0+ · arm64-v8a · about 41 MB</sub></p>
+<p align="center"><sub><b>Current release v0.29.5</b> (versionCode 173) · Android 8.0+ · arm64-v8a · about 40.3 MB</sub></p>
 
 <p align="center">
   <img src="assets/readme/screen-path.png" width="186" alt="Path screen: the peak card, unit banner and lesson nodes">&nbsp;
@@ -57,11 +57,24 @@ Climb, and real snow peaks unlock along the way: 88 of them, from Helan Shan at 
 
 The card at the top of the Path screen always shows the peak that matches your current altitude, and tells you how many metres are left to it. Profile → Current altitude holds the full atlas; unlocked peaks open their card, and every one has an *About this mountain* written for what actually matters on the ground.
 
-## Forty badges, real objects
+## 40 badges to explore in 3D
 
-<img src="assets/readme/badges.png" width="100%" alt="Five 3D badge renders: brass frames with enamel insets">
+Alpenglow gives 39 badges new low-poly reliefs. **Climbing Grand Slam** keeps the original Everest terrain model. The campfire for three days in a row becomes a lantern at seven, a torch at fourteen and a firebird at thirty.
 
-Badges are real 3D objects: metal frames, enamel insets, relief, all rendered with Filament. Tap any unlocked badge and it opens full screen: drag to rotate, pinch to zoom to about 5.5×, two fingers to pan across the relief, double-tap to reset, and it sways gently when you stop. Icons on the wall are rendered from the models themselves, so the wall and the 3D view show the same object. Unlocking anywhere shows the same badge on a light pedestal, with ribbons firing in from both edges.
+<img src="assets/readme/badges.png" width="100%" alt="All 40 badges, from the first summit and climbing gear to the 30-day firebird and the Everest model">
+
+Tap your avatar in **Profile**, then **All** beside **Badges unlocked**. Drag an earned badge to turn it over. **Fourteen Peaks** lists the names and elevations of all fourteen eight-thousanders on the back. Pinch to zoom, pan with two fingers or double-tap to reset the zoom.
+
+<details>
+<summary>See the badge wall and both sides of Fourteen Peaks</summary>
+
+<p align="center">
+  <img src="assets/readme/screen-badge-wall.png" width="30%" alt="Badge wall with sample progress">
+  <img src="assets/readme/screen-badge-front.png" width="30%" alt="Fourteen Peaks, front">
+  <img src="assets/readme/screen-badge-back.png" width="30%" alt="Fourteen Peaks, names and elevations on the reverse">
+</p>
+<p align="center"><sub>English interface with sample progress</sub></p>
+</details>
 
 ## What's inside
 
@@ -128,8 +141,8 @@ It is on Google Play now — [install from the store](https://play.google.com/st
 
 - Package: `com.ascentroam.app` (the source package stays `com.ascent.climb`)
 - Minimum: Android 8.0 (API 26), **arm64-v8a only** — 32-bit-only phones cannot install this build
-- Size: about 41 MB (badge models are 38 MB uncompressed and ~9 MB packaged; the rest is the question bank, the terrain maps and the native libraries)
-- Signing: release-signed since v0.21.2. It will not install over an older debug build — uninstall first, and that clears local progress, badges and settings
+- The signed APK is about 40.3 MB. The badge models take up 23.7 MB before compression and 8.1 MB inside the APK.
+- Install over an earlier GitHub release signed with the same key to keep your local progress. The current debug app uses a separate package and stores progress independently.
 - Permissions: network and network state — used to check for question-bank updates and to send feedback. Everything works offline; the bundled bank is always there
 
 Transfer the APK to your phone, allow installs from unknown sources, tap install. No login on first launch.
@@ -171,7 +184,7 @@ AscentApp/
         │   ├── FeedbackSender.kt  Formspree POST (HttpURLConnection, no extra deps)
         │   ├── BundledBank.kt   Lesson pool assembly and review insertion
         │   └── bank/            Bank config, JSON decoding, network, repository
-        └── ui/                  Screens and components (Badge3D.kt = Filament scene, framing, lights)
+        └── ui/                  Screens and components (Badge3DPoc.kt = Filament scene, framing, lights)
 ```
 
 </details>
@@ -241,7 +254,12 @@ The app covers theory and cognitive preparation only. Practical skills — snow 
 ## Recent changes
 
 <details>
-<summary><b>Release notes, v0.29.0 back to v0.13</b></summary>
+<summary><b>Release notes, v0.29.5 back to v0.13</b></summary>
+
+**v0.29.5 · Alpenglow badge collection**
+
+- 39 new models and matching icons. The original Everest model, unlock conditions, rarity and existing awards are unchanged.
+- The badge wall lines up earned and locked items. Rarity labels adapt to the theme, thumbnails stay on screen until the first 3D frame appears, and closing the viewer frees its scene resources.
 
 **v0.29.0: renderer upgrade, four hero blocks flattened**
 

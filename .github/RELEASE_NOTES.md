@@ -1,12 +1,32 @@
-## 安装
+## 安装 · Installation
 
-Android 8.0（API 26）及以上，需开启「允许安装未知来源应用」。
-
-附件文件名以 `-release` 或 `-debug` 结尾：`-release` 是正式签名 + R8 压缩的包，`-debug` 是调试构建。
-
-**两者签名不同，不能互相覆盖安装。** 之前装的是另一类包时，需要先卸载再装，卸载会清空本机进度、成就与设置。
+- 在 Android 8.0 及以上的 **arm64-v8a** 设备上，下载附件中以 `-release.apk` 结尾的文件。AAB 用于商店分发。
+- 已安装本仓库的正式签名版时，可以直接更新。调试版使用独立的包名和本地进度。若系统提示签名冲突，请先确认安装来源并备份进度。
+- On an **arm64-v8a** device running Android 8.0 or later, install the `-release.apk` asset. The AAB is for store distribution. An existing release signed with the same key can be updated in place.
 
 ---
+
+## v0.29.5 要点
+
+### 39 枚新浮雕，保留原版珠峰
+
+「首次出发」把一面金旗插在晨光里的雪线上。连续学习的篝火会随着打卡天数变成提灯、火炬，最后化作一只火鸟。翻到「十四座巡礼」背面，可以逐一查看十四座八千米级山峰的名字和海拔。
+
+- 40 枚成就中，39 枚换上低多边形浮雕与配套图标。「攀登大满贯」沿用原珠峰地形模型。已获得的徽章、稀有度与解锁条件保持不变。
+- 在「我的」点头像，再点「已解锁徽章」旁的「全部」。已解锁的徽章可以拖动翻面、双指缩放和平移。明暗主题下的等级文字更清楚了。
+- 等待 3D 首帧时先显示同一枚徽章的缩略图。离开展示页会释放场景资源，最多保留四枚闲置模型。
+
+![AscentRoam · 40 badges](https://raw.githubusercontent.com/Solar-CV/AscentApp/v0.29.5/assets/readme/badges.png)
+
+## English
+
+### 39 new reliefs and the original Everest model
+
+Follow the trail from the first campfire to the firebird on the 30-Day Streak badge. Turn Fourteen Peaks over to read the names and elevations of all fourteen eight-thousanders.
+
+- 39 of the 40 achievements have new low-poly models and matching icons. Climbing Grand Slam keeps the original Everest terrain model. Earned badges, rarity and unlock conditions carry over.
+- Tap your avatar in Profile, then All beside Badges unlocked. Drag to turn a badge over, pinch to zoom and use two fingers to pan. Rarity labels are easier to read in both themes.
+- A thumbnail stays visible until the first 3D frame appears. Closing the viewer releases the scene, and the app keeps at most four idle models in memory.
 
 ## v0.29.0 要点
 

@@ -4,8 +4,8 @@ import com.ascent.climb.R
 
 // 成就 id -> 徽章位图资源。
 //
-// 资源为 AI 渲染定稿图（256px WebP，位于 res/drawable-nodpi/），
-// 由 badge-samples/clean/*.png 转换而来，命名规则 badge_<achievement_id>。
+// 256 px 透明 WebP 位于 res/drawable-nodpi/，命名为 badge_<achievement_id>。
+// Alpenglow 使用模型正面渲染。full_route 沿用原珠峰地形摆件的斜视图。
 //
 // 成就业务定义（Achievement.glyph 等字段）未改动，
 // 该映射只服务于 UI 展示；缺失时返回 null，由调用方回退到占位徽章。
@@ -46,9 +46,6 @@ fun badgeRes(id: String): Int? = when (id) {
     "streak_7" -> R.drawable.badge_streak_7
     "tech_grad" -> R.drawable.badge_tech_grad
 
-    // v0.19.27 新增的徒步线成就。四枚有模型后图标已由模型正面渲染替换；
-    // two_tracks 还没有模型，用 tools/poc3d/gen_two_tracks_icon.py 画的中性占位图
-    //（原来是共用一张真人照片，2026-10-28 换掉）。
     "trail_first" -> R.drawable.badge_trail_first
     "trail_camp" -> R.drawable.badge_trail_camp
     "trail_high" -> R.drawable.badge_trail_high
